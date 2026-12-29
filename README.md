@@ -1,108 +1,153 @@
-# 🛡️ Windows Brute-Force Detector
+# Elliptic++ Dataset: A Graph Network of Bitcoin Blockchain Transactions and Wallet Addresses
 
-Finds password attacks in the Windows Security log and shows them in a Streamlit dashboard.
+The Elliptic++ dataset consists of 203k Bitcoin transactions and 822k wallet addresses to enable both the detection of fraudulent transactions and the detection of illicit addresses (actors) in the Bitcoin network by leveraging graph data.
 
-![Dashboard with simulated attacks](screenshots/dashboard_overview.png)
+If you have any questions or create something with this dataset, please let us know by email: [yelmougy3@gatech.edu](mailto:yelmougy3@gatech.edu).
 
-*Simulated data from `demo.py`.*
+**DATASET CAN BE FOUND HERE: [Google Drive](https://drive.google.com/drive/folders/1MRPXz79Lu_JGLlJ21MDfML44dKN9R08l?usp=sharing)**
 
-## What it detects
+## Dataset Summary 
 
-| Attack | Default rule | Severity | MITRE ATT&CK |
-|---|---|---|---|
-| Brute force | 5 failures, same account and IP, in 5 minutes | MEDIUM; HIGH from 8 | T1110.001 |
-| Slow brute force | 20 failures, same account and IP, in 24 hours | MEDIUM; HIGH from 100 | T1110.001 |
-| Password spraying | 1 IP tries 10 accounts in 60 minutes | HIGH | T1110.003 |
-| Distributed brute force | 10 IPs try 1 account in 60 minutes | HIGH | T1110 |
-| Success after failures | A login works during one of these attacks or within 60 minutes after | CRITICAL; HIGH if local or the IP is unknown | T1078 |
+The Elliptic++ dataset contains a transactions dataset and an actors (wallet addresses) dataset.
 
-It reads Event ID 4625 (failed login) and 4624 (successful login).
+Elliptic++ Transactions Dataset:
 
-
-## Tested on real Windows events
-
-Five failed logins made on my own PC, detected from the Windows Security log:
-
-![Real detection](screenshots/real_detection.png)
-
-## Setup
-
-Requires Windows and Python 3.10 or newer.
-
-```powershell
-git clone https://github.com/Debalina27/Windows-BruteForce-Detector.git
-cd Windows-BruteForce-Detector
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-pip install -r requirements.txt
-```
-
-## Usage
-
-Reading the Security log requires a terminal opened **as Administrator**. The dashboard does not.
-
-| Task | Command |
+|  |  |
 |---|---|
-| Scan once | `python analyzer.py` |
-| Monitor continuously | `python agent/windows_agent.py` |
-| Open the dashboard | `streamlit run dashboard.py` |
-| Create demo data (any OS) | `python demo.py` |
-| View the demo | `streamlit run dashboard.py -- --demo` |
+| # Nodes (transactions) | 203,769 |
+| # Edges (money flow) | 234,355 |
+| # Time steps | 49 |
+| # Illicit (class-1) | 4,545 |
+| # Licit (class-2) | 42,019 |
+| # Unknown (class-3) | 157,205 |
+| # Features | 183 |
 
-If the log cannot be read, the scan is reported as **FAILED**, never as clean.
+Elliptic++ Actors (Wallet Addresses) Dataset:
 
-### Telegram alerts (optional)
+|  |  |
+|---|---|
+| # Wallet addresses | 822,942 |
+| # Nodes (temporal interactions) | 1,268,260 |
+| # Edges (addr-addr) | 2,868,964 |
+| # Edges (addr-tx-addr) | 1,314,241 |
+| # Time steps | 49 |
+| # Illicit (class-1) | 14,266 |
+| # Licit (class-2) | 251,088 |
+| # Unknown (class-3) | 557,588 |
+| # Features | 56 |
 
-The agent sends HIGH and CRITICAL alerts when these are set:
+**DATASET CAN BE FOUND HERE: [Google Drive](https://drive.google.com/drive/folders/1MRPXz79Lu_JGLlJ21MDfML44dKN9R08l?usp=sharing)**
 
-```powershell
-$env:TELEGRAM_BOT_TOKEN = "your-token"
-$env:TELEGRAM_CHAT_ID = "your-chat-id"
+## Dataset Tutorials
+
+We are sharing tutorial notebooks for users and researchers to explore, study, and learn from. The tutorial notebooks are available for both datasets and cover dataset statistics, graph visualization, model training and classification, case analysis, and feature refinement.
+
+[`Transactions dataset statistics`](Transactions%20Dataset/Elliptic++_Transactions_Dataset_Statistics.ipynb) : overall transactions data statistics.  
+<p align="center">
+    <img src="images/txsstats.jpg" width="680" alt="txsstats" /><br>
+</p>  
+
+[`Actors dataset statistics`](Actors%20Dataset/Elliptic++_Actors_Dataset_Statistics.ipynb) : overall actors data statistics.  
+<p align="center">
+    <img src="images/addrstats.jpg" width="650" alt="addrstats" /><br>
+</p>  
+
+[`Transactions graph visualization`](Transactions%20Dataset/Elliptic++_Transactions_Graph_Visualization.ipynb) : visualizations of the Money Flow Transaction graph (tx-tx graph).  
+<p align="center">
+    <img src="images/txsviz.jpg" width="800" alt="txsviz" /><br>
+</p> 
+
+[`Actors graph visualization (Actor Interaction)`](Actors%20Dataset/Elliptic++_Actors_ActorInteraction_Graph_Viz.ipynb) : visualizations of the Actor Interaction graph (addr-addr graph).  
+<p align="center">
+    <img src="images/actorvizaddr.jpg" width="800" alt="actorvizaddr" /><br>
+</p> 
+
+[`Actors graph visualization (Address-Transaction)`](Actors%20Dataset/Elliptic++_Actors_AddrTx_Graph_Viz.ipynb) : visualizations of the Address-Transaction graph (addr-tx-addr graph).  
+<p align="center">
+    <img src="images/actorvizaddrtx.jpg" width="550" alt="actorvizaddrtx" /><br>
+</p> 
+
+[`Transactions classification`](Transactions%20Dataset/Elliptic++_Transactions_Classification.ipynb) : model training and classification on the transactions data.  
+<p align="center">
+    <img src="images/classification.jpg" width="550" alt="txsclassification" /><br>
+</p> 
+
+[`Actors classification`](Actors%20Dataset/Elliptic++_Actors_Classification.ipynb) : model training and classification on the actors data.  
+<p align="center">
+    <img src="images/classification.jpg" width="550" alt="actorclassification" /><br>
+</p> 
+
+
+[`Transactions case analysis`](Transactions%20Dataset/Elliptic++_Transactions_Case_Analysis.ipynb) : unique case (EASY, HARD, AVERAGE) analysis using the transactions data. 
+<p align="center">
+    <img src="images/txscaseanalysis.jpg" width="680" alt="txscaseanalysis" /><br>
+</p> 
+
+
+[`Transactions feature analysis`](Transactions%20Dataset/Elliptic++_Transactions_Feature_Analysis.ipynb) : feature importance analysis of the transactions data.
+<p align="center">
+    <img src="images/txsfeatureanalysis.jpg" width="680" alt="txsfeatureanalysis" /><br>
+</p> 
+
+[`Actors feature analysis`](Actors%20Dataset/Elliptic++_Actors_Feature_Analysis.ipynb) : feature importance analysis of the actors data.
+<p align="center">
+    <img src="images/actorsfeatureanalysis.jpg" width="680" alt="actorsfeatureanalysis" /><br>
+</p> 
+
+
+## Top-Level Directory Organization
+
+The folder structure of this dataset repository is as follows:
+
+    .
+    ├── Transactions Dataset                                    # Contains csv files and tutorial notebooks for the Elliptic++ Transactions Dataset
+    │   ├── txs_features.csv                                    # Feature data for all transactions
+    │   ├── txs_classes.csv                                     # Class data for all transactions
+    │   ├── txs_edgelist.csv                                    # Transaction-Transaction graph edgelist
+    │   ├── Elliptic++ Transactions Dataset Statistics.ipynb    # Tutorial notebook: dataset statistics
+    │   ├── Elliptic++ Transactions Graph Visualization.ipynb   # Tutorial notebook: transaction-transaction graph visualization
+    │   ├── Elliptic++ Transactions Classification.ipynb        # Tutorial notebook: model training and classification
+    │   ├── Elliptic++ Transactions Case Analysis.ipynb         # Tutorial notebook: Unique case (EASY, HARD, AVERAGE) analysis
+    │   └── Elliptic++ Transactions Feature Analysis.ipynb      # Tutorial notebook: feature importance analysis
+    ├── Actors Dataset                                          # Contains csv files and tutorial notebooks for the Elliptic++ Actors Dataset
+    │   ├── wallets_features.csv                                # Feature data for all actors
+    │   ├── wallets_classes.csv                                 # Class data for all actors
+    │   ├── AddrAddr_edgelist.csv                               # Address-Address graph edgelist
+    │   ├── AddrTx_edgelist.csv                                 # Address-Transaction graph edgelist
+    │   ├── TxAddr_edgelist.csv                                 # Transaction-Address graph edgelist
+    │   ├── Elliptic++ Actors Dataset Statistics.ipynb          # Tutorial notebook: dataset statistics
+    │   ├── Elliptic++ Actors ActorInteraction Graph Viz.ipynb  # Tutorial notebook: address-address graph visualization
+    │   ├── Elliptic++ Actors AddrTx Graph Viz.ipynb            # Tutorial notebook: address-transaction-address graph visualization
+    │   ├── Elliptic++ Actors Classification.ipynb              # Tutorial notebook: model training and classification
+    │   └── Elliptic++ Actors Feature Analysis.ipynb            # Tutorial notebook: feature importance analysis
+    └── README.md
+
+**DATASET CAN BE FOUND HERE: [Google Drive](https://drive.google.com/drive/folders/1MRPXz79Lu_JGLlJ21MDfML44dKN9R08l?usp=sharing)**
+
+# Citation
+
+If you use our dataset in your work, please cite [our paper](https://doi.org/10.1145/3580305.3599803).
+
+> Youssef Elmougy and Ling Liu. 2023. Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics. In Proceedings of the 29th ACM SIGKDD Conference on Knowledge Discovery and Data Mining (KDD ’23), August 6–10, 2023, Long Beach, CA, USA. ACM, New York, NY, USA, 12 pages. https://doi.org/10.1145/3580305.3599803
+
+For a longer version of the paper, please refer to our ArXiv paper: [ArXiv version](https://arxiv.org/pdf/2306.06108.pdf)
+
+```
+@article{elmougy2023demystifying,
+  title={Demystifying Fraudulent Transactions and Illicit Nodes in the Bitcoin Network for Financial Forensics},
+  author={Elmougy, Youssef and Liu, Ling},
+  journal={arXiv preprint arXiv:2306.06108},
+  year={2023}
+}
 ```
 
-Alerts include account names and IP addresses. Never commit the token.
+# Acknowledgement
 
-## Settings
+Released by: [Youssef Elmougy](https://www.yelmougy.com), [Ling Liu](https://www.cc.gatech.edu/home/lingliu/)
 
-Edit `config.json`. Times are in the unit in each name.
+School of Computer Science, Georgia Institute of Technology
 
-- `lookback_hours`: how far back to check. Keep it at least as long as the longest rule window.
-- `max_events`: most events read per event type. You get a warning if it is reached.
-- `ip_allowlist`: addresses or ranges to ignore, such as `["10.0.0.5", "192.168.1.0/24"]`. Attacks from them will not be reported.
 
-## Project structure
+If you have any questions or create something with this dataset, please let us know by email: [yelmougy3@gatech.edu](mailto:yelmougy3@gatech.edu).
 
-```text
-agent/windows_agent.py   Continuous monitoring
-analyzer.py              One-time scan
-event_parser.py          Reads the Windows Security log
-detector.py              Detection rules
-report.py                JSON report
-storage.py               SQLite storage for the agent
-notifier.py              Telegram alerts
-dashboard.py             Streamlit dashboard
-demo.py                  Simulated attacks
-config.py, config.json   Settings
-tests/                   Automated tests
-```
-
-## Tests
-
-```bash
-pip install -r requirements-dev.txt
-pytest
-```
-
-Tests use sample events, so they run on any OS. GitHub Actions also runs a real scan on Windows.
-
-## Limitations
-
-- An alert is a reason to investigate, not proof of an attack.
-- Windows does not always record a source IP. Rules that compare IPs skip those events.
-- Users behind one shared IP can look like password spraying. Raise `distinct_users` if needed.
-- It monitors one computer. On a domain, failed logins may be logged on other machines, and domain controllers log Kerberos failures as 4771, which is not read.
-- Failed logins are only recorded if the Windows "Audit Logon" policy includes failures.
-
-## Author
-
-**Debalina Das**
+**DATASET CAN BE FOUND HERE: [Google Drive](https://drive.google.com/drive/folders/1MRPXz79Lu_JGLlJ21MDfML44dKN9R08l?usp=sharing)**
