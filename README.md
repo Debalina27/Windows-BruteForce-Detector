@@ -1,192 +1,101 @@
 # 🛡️ Windows Brute-Force Detector
 
-A Python-based Windows Security Monitoring System that detects potential brute-force login attempts by analyzing failed Windows login events (Event ID 4625).
+Finds password attacks in the Windows Security log and shows them in a Streamlit dashboard.
 
-The project collects failed login events from Windows Security Logs, analyzes login activity within a configurable time window, classifies security alerts by severity, and displays the results through an interactive Streamlit dashboard.
+![Dashboard with simulated attacks](screenshots/dashboard_overview.png)
 
-## 🚀 Features
+*Simulated data from `demo.py`.*
 
-- **Windows Security Log Monitoring:** Collects failed login events using Windows Event ID 4625.
-- **Failed Login Analysis:** Extracts usernames, source IP addresses, timestamps, and computer information.
-- **Brute-Force Detection:** Identifies repeated failed login attempts using a configurable threshold and time window.
-- **Severity Classification:** Categorizes detected incidents as MEDIUM, HIGH, or CRITICAL.
-- **IP Address Analysis:** Classifies source IP addresses as Localhost, Private IP, Public IP, or Other / Reserved.
-- **Security Dashboard:** Displays scan information, security metrics, incident details, and charts.
-- **JSON Reporting:** Generates structured security reports.
-- **CSV Export:** Allows users to download incident reports.
-- **Automated Testing:** Includes parser, detector, and dashboard report-generation test scripts.
+## What it detects
 
-## 🛠️ Technologies Used
+| Attack | Default rule | Severity | MITRE ATT&CK |
+|---|---|---|---|
+| Brute force | 5 failures, same account and IP, in 5 minutes | MEDIUM; HIGH from 8 | T1110.001 |
+| Slow brute force | 20 failures, same account and IP, in 24 hours | MEDIUM; HIGH from 100 | T1110.001 |
+| Password spraying | 1 IP tries 10 accounts in 60 minutes | HIGH | T1110.003 |
+| Distributed brute force | 10 IPs try 1 account in 60 minutes | HIGH | T1110 |
+| Success after failures | A login works during one of these attacks or within 60 minutes after | CRITICAL; HIGH if local or the IP is unknown | T1078 |
 
-- Python
-- Streamlit
-- Pandas
-- Windows Security Event Logs
-- JSON
-- XML
-- IP Address Processing
+It reads Event ID 4625 (failed login) and 4624 (successful login).
 
-## 📂 Project Structure
+## Setup
 
-```text
-Windows-BruteForce-Detector/
-│
-├── agent/
-│   └── windows_agent.py
-│
-├── logs/
-│
-├── reports/
-│   └── brute_force_report.json
-│
-├── screenshots/
-│
-├── parser.py
-├── detector.py
-├── analyzer.py
-├── dashboard.py
-│
-├── test_parser.py
-├── test_detector.py
-├── test_dashboard.py
-│
-├── requirements.txt
-└── README.md
-```
-
-## ⚙️ Detection Configuration
-
-| Parameter | Configuration |
-|---|---|
-| Monitored Event ID | 4625 |
-| Failed Attempt Threshold | 5 |
-| Detection Time Window | 5 minutes |
-| Grouping Method | Username and IP Address |
-
-### Alert Severity Classification
-
-| Failed Attempts | Severity |
-|---|---|
-| 5–7 | MEDIUM |
-| 8–10 | HIGH |
-| 11 or more | CRITICAL |
-
-*Severity is determined by the maximum number of failed attempts within the configured time window.*
-
-## 💻 Installation and Setup
-
-### 1. Clone the Repository
-
-```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
-cd Windows-BruteForce-Detector
-```
-
-Replace `YOUR_GITHUB_REPOSITORY_URL` with your actual GitHub repository URL.
-
-### 2. Create a Virtual Environment
-
-```bash
-python -m venv venv
-```
-
-### 3. Activate the Virtual Environment
-
-For Windows PowerShell:
+Requires Windows and Python 3.10 or newer.
 
 ```powershell
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd Windows-BruteForce-Detector
+python -m venv venv
 .\venv\Scripts\Activate.ps1
-```
-
-### 4. Install Dependencies
-
-```bash
 pip install -r requirements.txt
 ```
 
-### 5. Run the Security Analyzer
+## Usage
 
-Open VS Code or PowerShell as Administrator and execute:
+Reading the Security log requires a terminal opened **as Administrator**. The dashboard does not.
 
-```bash
-python analyzer.py
+| Task | Command |
+|---|---|
+| Scan once | `python analyzer.py` |
+| Monitor continuously | `python agent/windows_agent.py` |
+| Open the dashboard | `streamlit run dashboard.py` |
+| Create demo data (any OS) | `python demo.py` |
+| View the demo | `streamlit run dashboard.py -- --demo` |
+
+If the log cannot be read, the scan is reported as **FAILED**, never as clean.
+
+### Telegram alerts (optional)
+
+The agent sends HIGH and CRITICAL alerts when these are set:
+
+```powershell
+$env:TELEGRAM_BOT_TOKEN = "your-token"
+$env:TELEGRAM_CHAT_ID = "your-chat-id"
 ```
 
-Administrator privileges may be required to access Windows Security Logs.
+Alerts include account names and IP addresses. Never commit the token.
 
-### 6. Launch the Dashboard
+## Settings
 
-```bash
-streamlit run dashboard.py
-```
+Edit `config.json`. Times are in the unit in each name.
 
-Open the following address in your browser:
+- `lookback_hours`: how far back to check. Keep it at least as long as the longest rule window.
+- `max_events`: most events read per event type. You get a warning if it is reached.
+- `ip_allowlist`: addresses or ranges to ignore, such as `["10.0.0.5", "192.168.1.0/24"]`. Attacks from them will not be reported.
+
+## Project structure
 
 ```text
-http://localhost:8501
+agent/windows_agent.py   Continuous monitoring
+analyzer.py              One-time scan
+event_parser.py          Reads the Windows Security log
+detector.py              Detection rules
+report.py                JSON report
+storage.py               SQLite storage for the agent
+notifier.py              Telegram alerts
+dashboard.py             Streamlit dashboard
+demo.py                  Simulated attacks
+config.py, config.json   Settings
+tests/                   Automated tests
 ```
 
-## 🧪 Testing
-
-Run the individual test scripts:
+## Tests
 
 ```bash
-python test_parser.py
-python test_detector.py
-python test_dashboard.py
+pip install -r requirements-dev.txt
+pytest
 ```
 
-These tests check event parsing, brute-force detection, severity classification, and dashboard report generation.
+Tests use sample events, so they run on any OS. GitHub Actions also runs a real scan on Windows.
 
-## 📊 Dashboard Overview
+## Limitations
 
-The dashboard provides:
+- An alert is a reason to investigate, not proof of an attack.
+- Windows does not always record a source IP. Rules that compare IPs skip those events.
+- Users behind one shared IP can look like password spraying. Raise `distinct_users` if needed.
+- It monitors one computer. On a domain, failed logins may be logged on other machines, and domain controllers log Kerberos failures as 4771, which is not read.
+- Failed logins are only recorded if the Windows "Audit Logon" policy includes failures.
 
-- Scan status and report generation time
-- Total failed login events
-- Detected security incidents
-- Targeted accounts and unique source IPs
-- Alert severity metrics
-- Source IP analysis
-- Incident timeline
-- Security recommendations
-- CSV report download
-
-
-## 🖼️ Project Screenshots
-
-### Dashboard Overview
-![Dashboard Overview](screenshots/dashboard_overview.png)
-
-### Alert Severity
-![Alert Severity](screenshots/alert_severity.png)
-
-### Terminal Analysis
-![Terminal Analysis](screenshots/terminal_analysis.png)
-
-### Test Results
-![Test Results](screenshots/test_results.png)
-
-
-## 🔐 Security Notes
-
-- This project is designed for Windows environments.
-- Windows Security Log access may require Administrator privileges.
-- Event ID 4625 represents a failed login attempt.
-- A failed login event alone does not confirm a brute-force attack.
-- The detector identifies potential brute-force activity based on repeated failed attempts within the configured time window.
-- Source IP addresses such as `127.0.0.1` represent localhost and should not be treated as evidence of an external attacker.
-
-## 🎯 Project Objective
-
-The objective of this project is to develop a lightweight security monitoring tool that helps identify suspicious login activity on Windows systems and presents useful security insights through an interactive dashboard.
-
-## 👩‍💻 Author
+## Author
 
 **Debalina Das**
-
-Cybersecurity | Security Monitoring | Python
-
----
-
-*Windows Brute-Force Detector — Security Monitoring and Failed Login Analysis.*

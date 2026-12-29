@@ -1,0 +1,11 @@
+{
+    "lookback_hours": 24,
+    "max_events": 20000,
+    "poll_seconds": 60,
+    "ip_allowlist": [],
+    "brute_force": {"threshold": 5, "window_minutes": 5, "high_threshold": 8},
+    "slow_brute_force": {"threshold": 20, "window_minutes": 1440},
+    "password_spray": {"distinct_users": 10, "window_minutes": 60},
+    "distributed": {"distinct_ips": 10, "window_minutes": 60},
+    "success_after_failures": {"window_minutes": 60}
+}

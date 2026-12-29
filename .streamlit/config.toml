@@ -1,0 +1,6 @@
+[server]
+# Keep security data on this computer only
+address = "localhost"
+
+[browser]
+gatherUsageStats = false
