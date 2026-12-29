@@ -18,12 +18,19 @@ Finds password attacks in the Windows Security log and shows them in a Streamlit
 
 It reads Event ID 4625 (failed login) and 4624 (successful login).
 
+
+## Tested on real Windows events
+
+Five failed logins made on my own PC, detected from the Windows Security log:
+
+![Real detection](screenshots/real_detection.png)
+
 ## Setup
 
 Requires Windows and Python 3.10 or newer.
 
 ```powershell
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Debalina27/Windows-BruteForce-Detector.git
 cd Windows-BruteForce-Detector
 python -m venv venv
 .\venv\Scripts\Activate.ps1
